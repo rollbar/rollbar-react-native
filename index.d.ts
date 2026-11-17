@@ -13,6 +13,8 @@ export class Client {
   public error(obj: LogArgument, extra?: Extra, callback?: Callback): LogResult;
   public critical(obj: LogArgument, extra?: Extra, callback?: Callback): LogResult;
 
+  public configure(options: ConfigurationOptions): void;
+
   public setPerson(id: string | null, name?: string | null, email?: string | null): void;
   public clearPerson(): void;
 }

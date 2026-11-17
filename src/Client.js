@@ -86,6 +86,18 @@ export class Client {
     return this.rollbar.critical(obj, extra, callback);
   }
 
+  configure = (options) => {
+    if (this.isNative) {
+      this.config.update(options);
+
+      if (NativeClient) {
+        NativeClient.init(this.config.toJSON());
+      }
+    }
+
+    this.rollbar.configure(options);
+  }
+
   setPerson = (id, name, email) => {
     this.rollbar.configure({}, {person: {id, name, email}});
     if (NativeClient) {
@@ -114,6 +126,12 @@ class Configuration {
         name: 'rollbar-react-native',
         version: pkgData['version']
       }
+    });
+  }
+
+  update = (options) => {
+    this.options = merge(this.options, options || {}, {
+      notifier: this.options.notifier
     });
   }
 
