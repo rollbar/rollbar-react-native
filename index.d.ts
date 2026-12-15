@@ -6,6 +6,8 @@ export class Client {
   public captureUncaughtExceptions(): void;
   public captureUnhandledRejections(): void;
 
+  public configure(options: ConfigurationOptions): void;
+
   public log(obj: LogArgument, extra?: Extra, callback?: Callback): LogResult;
   public debug(obj: LogArgument, extra?: Extra, callback?: Callback): LogResult;
   public info(obj: LogArgument, extra?: Extra, callback?: Callback): LogResult;
