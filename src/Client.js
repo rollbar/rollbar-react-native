@@ -19,7 +19,7 @@ export class Client {
       this.rollbar = new Rollbar(this.config.toJSON());
 
       this.captureUncaughtExceptions();
-      if (this.config.captureUnhandledRejections) {
+      if (this.config.options.captureUnhandledRejections) {
         this.captureUnhandledRejections();
       }
     } else {
@@ -46,13 +46,31 @@ export class Client {
   }
 
   captureUnhandledRejections = () => {
-    const tracking = require('promise/setimmediate/rejection-tracking');
     const client = this;
-    tracking.enable({
+    const options = {
       allRejections: true,
       onUnhandled: function(id, error) { client.error(error); },
       onHandled: function() {}
-    });
+    };
+
+    // Under Hermes, global.Promise is the engine's own implementation, which
+    // the `promise` package's rejection tracking never sees.
+    const hermes = global.HermesInternal;
+    if (hermes && hermes.hasPromise && hermes.hasPromise() && hermes.enablePromiseRejectionTracker) {
+      hermes.enablePromiseRejectionTracker(options);
+    } else {
+      require('promise/setimmediate/rejection-tracking').enable(options);
+    }
+  }
+
+  configure = (options) => {
+    if (this.isNative) {
+      this.config.update(options);
+      if (NativeClient) {
+        NativeClient.init(this.config.toJSON());
+      }
+    }
+    this.rollbar.configure(options);
   }
 
   log = (obj, extra, callback) => {
@@ -115,6 +133,10 @@ class Configuration {
         version: pkgData['version']
       }
     });
+  }
+
+  update = (options) => {
+    this.options = merge(this.options, options);
   }
 
   shouldSend = () => {
